@@ -1,211 +1,29 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Heart, ShoppingBag, Ticket, Bell, Check, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Globe, ArrowRight, Sparkles, TrendingUp, Eye, Zap, Users, Star, ChevronRight, CheckCircle2, MessageCircle, Heart, Camera, Flame } from 'lucide-react';
+import { DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTranslation } from 'react-i18next';
-import logoImg from '@/assets/logo.png';
-import { motion } from 'framer-motion';
+import logo from '@/assets/logo.png';
+import { COMMUNITY_LOGO } from '@/lib/offers';
+import { usePublicOffers } from '@/hooks/useOffers';
+import { OfferCard } from '@/components/OfferCard';
 import { captureReferralCode } from '@/hooks/useReferral';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import LandingHeroMockup from '@/components/landing/HeroMockup';
-import LandingBenefits from '@/components/landing/Benefits';
-import LandingSocialProof from '@/components/landing/SocialProof';
-import LandingOpportunity from '@/components/landing/Opportunity';
-import LandingUrgency from '@/components/landing/Urgency';
-
-const LANGUAGES = [
-  { code: 'pt', label: 'Português', flag: '🇧🇷' },
-  { code: 'en', label: 'English', flag: '🇺🇸' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
-  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
-  { code: 'ja', label: '日本語', flag: '🇯🇵' },
-  { code: 'ko', label: '한국어', flag: '🇰🇷' },
-  { code: 'zh', label: '中文', flag: '🇨🇳' },
-];
-
-import type { Easing } from 'framer-motion';
-const ease: Easing = [0, 0, 0.2, 1];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.12, duration: 0.6, ease },
-  }),
-};
-
-const staggerContainer = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12 } },
-};
-
-export default function Landing() {
-  const { t, i18n } = useTranslation();
-  const currentLang = LANGUAGES.find(l => l.code === i18n.language) || LANGUAGES[0];
-
-  useEffect(() => {
-    captureReferralCode();
-  }, []);
-
-  return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-hidden">
-      {/* ── URGENCY BANNER ── */}
-      <div className="relative bg-gradient-to-r from-[#7c3aed] via-[#ff2d55] to-[#ff6090] text-white text-center py-2.5 px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjEpIi8+PC9zdmc+')] opacity-30" />
-        <motion.p 
-          className="relative text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Flame className="w-4 h-4 animate-pulse" />
-          <span>⚠️ Você está entre os primeiros usuários — isso significa mais alcance e menos concorrência</span>
-          <Flame className="w-4 h-4 animate-pulse" />
-        </motion.p>
-      </div>
-
-      {/* ── NAV ── */}
-      <nav className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={logoImg} alt="Orbikut" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover" />
-            <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-[#00f0ff] via-[#ff2d55] to-[#ff6090] bg-clip-text text-transparent tracking-tight">Orbikut</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-1.5 text-white/60 hover:text-white hover:bg-white/10">
-                  <Globe className="w-4 h-4" />
-                  <span className="text-sm">{currentLang.flag} {currentLang.label}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[160px] bg-[#16161f] border-white/10 text-white">
-                {LANGUAGES.map((lang) => (
-                  <DropdownMenuItem key={lang.code} onClick={() => i18n.changeLanguage(lang.code)} className={`hover:bg-white/10 ${i18n.language === lang.code ? 'bg-white/5 font-semibold' : ''}`}>
-                    <span className="mr-2">{lang.flag}</span>{lang.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button variant="ghost" asChild className="text-white/80 hover:text-white hover:bg-white/10">
-              <Link to="/auth">{t('nav.signIn')}</Link>
-            </Button>
-            <Button asChild className="bg-gradient-to-r from-[#7c3aed] to-[#ff2d55] hover:opacity-90 text-white font-bold shadow-lg shadow-purple-500/25">
-              <Link to="/auth">Entrar antes que cresça 🚀</Link>
-            </Button>
-          </div>
-        </div>
-        {/* Mobile row */}
-        <div className="flex sm:hidden items-center justify-between mt-3 gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1.5 text-white/60 hover:text-white hover:bg-white/10 h-9 px-2.5">
-                <Globe className="w-4 h-4" />
-                <span className="text-xs">{currentLang.flag}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-[160px] bg-[#16161f] border-white/10 text-white">
-              {LANGUAGES.map((lang) => (
-                <DropdownMenuItem key={lang.code} onClick={() => i18n.changeLanguage(lang.code)} className={`hover:bg-white/10 ${i18n.language === lang.code ? 'bg-white/5 font-semibold' : ''}`}>
-                  <span className="mr-2">{lang.flag}</span>{lang.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild className="h-9 text-sm text-white/80 hover:text-white hover:bg-white/10">
-              <Link to="/auth">{t('nav.signIn')}</Link>
-            </Button>
-            <Button asChild size="sm" className="bg-gradient-to-r from-[#7c3aed] to-[#ff2d55] hover:opacity-90 text-white font-bold h-9 text-sm shadow-lg shadow-purple-500/25">
-              <Link to="/auth">Entrar agora 🚀</Link>
-            </Button>
-          </div>
-        </div>
-      </nav>
-
-      {/* ── HERO ── */}
-      <header className="relative">
-        {/* Background effects */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-to-b from-[#7c3aed]/20 via-[#ff2d55]/10 to-transparent rounded-full blur-3xl" />
-          <div className="absolute top-20 left-10 w-72 h-72 bg-[#00f0ff]/8 rounded-full blur-3xl" />
-          <div className="absolute top-40 right-10 w-60 h-60 bg-[#ff2d55]/8 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 md:pt-24 md:pb-32">
-          <div className="grid md:grid-cols-2 gap-10 md:gap-12 items-center">
-            <motion.div className="space-y-6 md:space-y-8" initial="hidden" animate="visible" variants={staggerContainer}>
-              <motion.div variants={fadeUp} custom={0}>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#ff2d55]/15 text-[#ff2d55] px-3 py-1.5 rounded-full border border-[#ff2d55]/25 mb-4 animate-pulse">
-                  <Flame className="w-3.5 h-3.5" /> +847 pessoas entraram esta semana
-                </span>
-              </motion.div>
-
-              <motion.h1
-                className="text-3xl sm:text-4xl md:text-6xl font-black leading-[1.08] tracking-tight"
-                variants={fadeUp} custom={1}
-              >
-                Sua chance de{' '}
-                <span className="bg-gradient-to-r from-[#7c3aed] via-[#ff2d55] to-[#ff6090] bg-clip-text text-transparent">
-                  crescer antes de todo mundo
-                </span>
-              </motion.h1>
-
-              <motion.p className="text-base sm:text-lg text-white/60 max-w-lg leading-relaxed" variants={fadeUp} custom={2}>
-                Enquanto as redes tradicionais estão saturadas, aqui seu conteúdo é visto de verdade. Quem entra primeiro, sai na frente.
-              </motion.p>
-
-              <motion.div variants={fadeUp} custom={3}>
-                <Button asChild size="lg" className="w-full sm:w-auto bg-gradient-to-r from-[#7c3aed] to-[#ff2d55] hover:opacity-90 text-white text-base sm:text-lg px-8 h-14 font-bold group shadow-xl shadow-purple-500/30 rounded-xl">
-                  <Link to="/auth">
-                    Entrar antes que cresça
-                    <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-              </motion.div>
-
-              <motion.div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-white/50 text-sm" variants={fadeUp} custom={4}>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> 100% gratuito</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Menos de 30 segundos</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Acesso imediato</span>
-              </motion.div>
-            </motion.div>
-
-            {/* Phone mockup */}
-            <LandingHeroMockup />
-          </div>
-        </div>
-      </header>
-
-      {/* ── BENEFÍCIOS ── */}
-      <LandingBenefits />
-
-      {/* ── PROVA SOCIAL ── */}
-      <LandingSocialProof />
-
-      {/* ── OPORTUNIDADE ── */}
-      <LandingOpportunity />
-
-      {/* ── URGÊNCIA + CTA FINAL ── */}
-      <LandingUrgency />
-
-      {/* ── FOOTER ── */}
-      <footer className="border-t border-white/10 py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
-          <div className="flex items-center gap-2">
-            <img src={logoImg} alt="Orbikut" className="w-5 h-5 rounded object-cover" />
-            <span className="font-bold text-white/60">Orbikut</span>
-          </div>
-          <p>© {new Date().getFullYear()} Orbikut. Todos os direitos reservados.</p>
-        </div>
-      </footer>
-    </div>
-  );
+export default function Landing(){
+ const {data:offers,isLoading,error,refetch}=usePublicOffers();const {t,i18n}=useTranslation();
+ useEffect(()=>{captureReferralCode();},[]);
+ return <div className="min-h-screen bg-background text-foreground">
+ <div className="bg-primary/10 text-primary text-center text-xs font-semibold tracking-wide py-2.5">{t('deals.freeCommunity')}</div>
+ <nav className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 px-5 py-5"><Link to="/" className="flex items-center gap-2"><img src={logo} alt="Orbikut" className="w-10 h-10 object-contain"/><span className="text-2xl font-extrabold text-primary">Orbikut</span></Link><div className="flex items-center gap-2"><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Idioma"><Globe className="w-5 h-5"/></Button></DropdownMenuTrigger><DropdownMenuContent>{[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([code,name])=><DropdownMenuItem key={code} onClick={()=>i18n.changeLanguage(code)}>{name}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu><Button variant="outline" className="rounded-full" asChild><Link to="/auth">{t('deals.signIn')}</Link></Button></div></nav>
+ <header className="max-w-6xl mx-auto px-5 pt-8 pb-14 md:pt-16 md:pb-20 grid md:grid-cols-[1.2fr_0.8fr] gap-10 items-center">
+ <div className="space-y-6"><p className="inline-flex gap-2 items-center rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary"><ShoppingBag className="w-4 h-4"/>Achadinhos VIP</p><h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] max-w-2xl">{t('deals.headline')}</h1><p className="text-lg text-muted-foreground leading-relaxed max-w-xl">{t('deals.subtitle')}</p><Button asChild size="lg" className="rounded-full w-full sm:w-auto h-auto min-h-14 py-4 px-7 whitespace-normal text-base shadow-sm"><Link to="/auth?signup=1">{t('deals.cta')}<ArrowRight className="w-5 h-5 ml-2 shrink-0"/></Link></Button><p className="flex items-center gap-2 text-sm text-muted-foreground"><Check className="w-4 h-4 text-primary"/>{t('deals.noSubscription')}</p></div>
+ <div className="rounded-[2.5rem] bg-primary/5 border border-primary/10 p-8 sm:p-12 text-center"><img src={COMMUNITY_LOGO} alt="Sacola rosa e dourada de Achadinhos VIP" className="w-52 h-52 sm:w-64 sm:h-64 mx-auto rounded-3xl object-cover"/><h2 className="text-2xl font-bold mt-6">Achadinhos VIP</h2><p className="text-muted-foreground mt-2">{t('deals.welcome')}</p></div>
+ </header>
+ <section className="max-w-6xl mx-auto px-5 pb-16" aria-label="Ofertas recentes"><div className="flex flex-wrap items-end justify-between gap-3 mb-7"><div><p className="text-xs tracking-widest uppercase text-primary font-bold mb-2">{t('deals.beforeSignup')}</p><h2 className="text-3xl font-bold">{t('deals.recent')}</h2></div><p className="text-sm text-muted-foreground">Shopee · Mercado Livre</p></div>
+ {isLoading?<p role="status" className="p-8 text-muted-foreground">{t('deals.loading')}</p>:error?<div className="rounded-2xl border p-6"><p>{t('deals.loadError')}</p><Button variant="outline" onClick={()=>refetch()}>{t('deals.retry')}</Button></div>:offers?.length?<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{offers.map(offer=><OfferCard key={offer.id} post={offer} preview/>)}</div>:<div className="rounded-2xl border border-dashed border-primary/25 bg-card p-8 sm:p-12 text-center"><ShoppingBag className="w-9 h-9 mx-auto text-primary mb-3"/><h3 className="text-lg font-semibold">{t('deals.emptyTitle')}</h3><p className="text-muted-foreground mt-2 max-w-lg mx-auto">{t('deals.emptyBody')}</p></div>}
+ </section>
+ <section className="bg-card border-y border-border"><div className="max-w-6xl mx-auto px-5 py-14 grid md:grid-cols-3 gap-8">{[{icon:Ticket,title:t('deals.coupons'),body:t('deals.couponsBody')},{icon:Heart,title:t('deals.save'),body:t('deals.saveBody')},{icon:Bell,title:t('deals.alerts'),body:t('deals.alertsBody')}].map(item=><div key={item.title}><div className="w-11 h-11 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-4"><item.icon className="w-5 h-5"/></div><h3 className="text-lg font-semibold mb-2">{item.title}</h3><p className="text-muted-foreground leading-relaxed">{item.body}</p></div>)}</div></section>
+ <section className="max-w-3xl mx-auto px-5 py-16 text-center"><h2 className="text-3xl font-bold mb-4">{t('deals.joinTitle')}</h2><p className="text-muted-foreground mb-7">{t('deals.joinBody')}</p><Button asChild size="lg" className="rounded-full w-full sm:w-auto h-auto min-h-12 whitespace-normal"><Link to="/auth?signup=1">{t('deals.cta')}</Link></Button></section>
+ <footer className="border-t border-border"><div className="max-w-6xl mx-auto px-5 py-8 flex flex-wrap justify-between gap-4 text-sm text-muted-foreground"><span>© {new Date().getFullYear()} Orbikut</span><div className="flex flex-wrap gap-5"><Link to="/terms" className="hover:text-primary">{t('deals.terms')}</Link><Link to="/privacy" className="hover:text-primary">{t('deals.privacy')}</Link></div></div></footer>
+ </div>;
 }

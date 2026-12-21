@@ -54,6 +54,73 @@ export type Database = {
           },
         ]
       }
+      communities: {
+        Row: {
+          avatar_url: string | null
+          id: string
+          name: string
+          owner_id: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          id?: string
+          name: string
+          owner_id: string
+          slug: string
+        }
+        Update: {
+          avatar_url?: string | null
+          id?: string
+          name?: string
+          owner_id?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communities_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_members: {
+        Row: {
+          community_id: string
+          joined_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_members_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           created_at: string
@@ -433,33 +500,67 @@ export type Database = {
       posts: {
         Row: {
           caption: string | null
+          community_id: string | null
+          coupon: string | null
           created_at: string
+          current_price: number | null
           id: string
           image_url: string | null
+          is_pinned: boolean
           link_label: string | null
           link_url: string | null
+          offer_category: string | null
+          offer_rating: number | null
+          offer_title: string | null
+          original_price: number | null
+          post_type: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           caption?: string | null
+          community_id?: string | null
+          coupon?: string | null
           created_at?: string
+          current_price?: number | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
           link_label?: string | null
           link_url?: string | null
+          offer_category?: string | null
+          offer_rating?: number | null
+          offer_title?: string | null
+          original_price?: number | null
+          post_type?: string
           user_id: string
         }
         Update: {
           caption?: string | null
+          community_id?: string | null
+          coupon?: string | null
           created_at?: string
+          current_price?: number | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
           link_label?: string | null
           link_url?: string | null
+          offer_category?: string | null
+          offer_rating?: number | null
+          offer_title?: string | null
+          original_price?: number | null
+          post_type?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "posts_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "posts_user_id_fkey"
             columns: ["user_id"]

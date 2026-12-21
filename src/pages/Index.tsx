@@ -12,6 +12,8 @@ import logoImg from '@/assets/logo.png';
 import { usePagePresence } from '@/hooks/usePagePresence';
 import { InlinePostComposer } from '@/components/InlinePostComposer';
 
+import { CommunityFeed } from '@/components/CommunityFeed';
+import { OfferPushPrompt } from '@/components/OfferPushPrompt';
 const PULL_THRESHOLD = 80;
 
 const Index = () => {
@@ -166,6 +168,8 @@ const Index = () => {
       </div>
 
       <main className="max-w-lg mx-auto px-4 md:px-4 py-2 w-full">
+        <OfferPushPrompt />
+        <CommunityFeed compact />
         <StoriesBar />
         <InlinePostComposer />
 
@@ -205,7 +209,7 @@ const Index = () => {
 
         {posts && posts.length > 0 && (
           <div className="space-y-6">
-            {posts.map((post, index) => (
+            {posts.filter(post => post.post_type !== 'offer' && !post.community_id).map((post, index) => (
               <PostCardErrorBoundary key={post.id} postId={post.id}>
                 <>
                   <PostCard post={post} />

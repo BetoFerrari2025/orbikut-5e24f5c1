@@ -30,10 +30,10 @@ export function BottomNav() {
         </Link>
 
         <Link
-          to="/discover"
+          to="/community/achadinhos-vip" aria-label="Achadinhos VIP"
           className={cn(
             "flex flex-col items-center justify-center w-full h-full transition-colors",
-            isActive('/discover') ? "text-primary" : "text-muted-foreground"
+            isActive('/community/achadinhos-vip') ? "text-primary" : "text-muted-foreground"
           )}
         >
           <Rabbit className="w-6 h-6" />

@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { CreateOffer } from '@/components/CreateOffer';
 import { ImagePlus, Video, X, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,6 +77,7 @@ export function CreatePost() {
           <DialogTitle>{t('createPost.title')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          <CreateOffer />
           {!preview ? (
             <div
               className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors"

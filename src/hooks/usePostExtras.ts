@@ -38,6 +38,7 @@ export function useToggleSave() {
     onSuccess: (_, { postId }) => {
       queryClient.invalidateQueries({ queryKey: ['saved', postId] });
       queryClient.invalidateQueries({ queryKey: ['savedPosts'] });
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
     },
   });
 }

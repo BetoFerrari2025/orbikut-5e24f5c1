@@ -39,14 +39,14 @@ export function AppSidebar() {
 
   const mainItems = [
     { title: t('nav.home'), url: '/', icon: Home },
+    { title: 'Achadinhos VIP', url: '/community/achadinhos-vip', icon: Crown },
     { title: t('nav.search'), url: '/search', icon: Search },
     { title: t('nav.explore'), url: '/discover', icon: Rabbit },
     { title: t('nav.notifications'), url: '/notifications', icon: Bell, badge: unreadCount },
     { title: t('nav.messages'), url: '/messages', icon: MessageCircle },
     ...(profile ? [{ title: t('nav.profile'), url: `/profile/${profile.username}`, icon: User }] : []),
     { title: t('nav.settings'), url: '/settings', icon: Settings },
-    { title: 'Indique e Ganhe', url: '/referrals', icon: Gift },
-    { title: 'Premium', url: '/premium', icon: Crown },
+    { title: 'Convide suas amigas', url: '/referrals', icon: Gift },
   ];
 
   return (

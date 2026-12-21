@@ -2,10 +2,12 @@ import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tansta
 import { supabase } from '@/integrations/supabase/client';
 import { Post } from '@/types/database';
 import { useAuth } from '@/contexts/AuthContext';
+import { useOfficialCommunity, useCommunityMembership } from '@/hooks/useOffers';
 
 const PAGE_SIZE = 10;
 
 export type PostWithProfile = Omit<Post, 'profiles'> & {
+  post_type?: string; community_id?: string | null; is_pinned?: boolean;
   profiles: { id: string; username: string; full_name: string | null; avatar_url: string | null };
 };
 
@@ -55,6 +57,8 @@ export function useInfinitePosts() {
 }
 
 export function useCreatePost() {
+  const { data: community } = useOfficialCommunity();
+  const { data: member } = useCommunityMembership();
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -82,6 +86,7 @@ export function useCreatePost() {
 
       const insertData: any = {
         user_id: user.id,
+        community_id: member ? community?.id : null,
         caption,
       };
       if (publicUrl) insertData.image_url = publicUrl;
@@ -97,6 +102,8 @@ export function useCreatePost() {
       if (postError) throw postError;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['public-offers'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['posts-infinite'] });
     },
@@ -116,6 +123,8 @@ export function useUpdatePost() {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['public-offers'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['posts-infinite'] });
       queryClient.invalidateQueries({ queryKey: ['personalized-feed'] });
@@ -136,6 +145,8 @@ export function useDeletePost() {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['public-offers'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['posts-infinite'] });
       queryClient.invalidateQueries({ queryKey: ['personalized-feed'] });
@@ -152,6 +163,8 @@ export function useAdminDeletePost() {
       if (error) throw error;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['public-offers'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['posts-infinite'] });
       queryClient.invalidateQueries({ queryKey: ['personalized-feed'] });

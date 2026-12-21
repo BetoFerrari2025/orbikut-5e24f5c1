@@ -98,7 +98,7 @@ export function InlinePostComposer() {
         <div className="flex-1 min-w-0">
           <Textarea
             ref={textareaRef}
-            placeholder="O que você quer postar agora?"
+            placeholder="Compartilhe seu achadinho com a comunidade"
             value={text}
             onChange={(e) => { setText(e.target.value); if (!expanded) setExpanded(true); }}
             onFocus={() => setExpanded(true)}

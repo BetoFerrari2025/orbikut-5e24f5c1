@@ -24,6 +24,9 @@ import Install from "./pages/Install";
 import Referrals from "./pages/Referrals";
 import Subscribers from "./pages/Subscribers";
 import Exclusive from "./pages/Exclusive";
+import Community from "./pages/Community";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -50,6 +53,9 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/community/achadinhos-vip" element={<AppLayout><Community /></AppLayout>} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route

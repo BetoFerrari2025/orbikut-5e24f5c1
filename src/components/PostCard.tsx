@@ -48,8 +48,10 @@ function SafeCaption({ text, allowLinks }: { text: string; allowLinks: boolean }
   }
 }
 
+import { OfferCard, OfferPost } from '@/components/OfferCard';
 interface PostCardProps {
-  post: {
+  post: Partial<OfferPost> & {
+    post_type?: string;
     id: string;
     image_url: string | null;
     caption: string | null;
@@ -126,6 +128,9 @@ function FeedVideo({ src, cardRef }: { src: string; cardRef: React.RefObject<HTM
 }
 
 export function PostCard({ post }: PostCardProps) {
+  return post.post_type === 'offer' ? <OfferCard post={post} /> : <NormalPostCard post={post} />;
+}
+function NormalPostCard({ post }: PostCardProps) {
   const { t, i18n } = useTranslation();
   const profile = post.profiles;
   const [showComments, setShowComments] = useState(false);
