@@ -14,11 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comment_likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           content: string
           created_at: string
           id: string
+          parent_comment_id: string | null
           post_id: string
           user_id: string
         }
@@ -27,6 +62,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          parent_comment_id?: string | null
           post_id: string
           user_id: string
         }
@@ -34,10 +70,18 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          parent_comment_id?: string | null
           post_id?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comments_post_id_fkey"
             columns: ["post_id"]
@@ -610,6 +654,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          community_welcome_dismissed: boolean
           created_at: string
           current_streak: number | null
           full_name: string | null
@@ -628,6 +673,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          community_welcome_dismissed?: boolean
           created_at?: string
           current_streak?: number | null
           full_name?: string | null
@@ -645,6 +691,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          community_welcome_dismissed?: boolean
           created_at?: string
           current_streak?: number | null
           full_name?: string | null
@@ -1169,6 +1216,20 @@ export type Database = {
         Returns: boolean
       }
       is_premium: { Args: { _user_id: string }; Returns: boolean }
+      public_offer_previews: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          current_price: number
+          id: string
+          image_url: string
+          is_pinned: boolean
+          offer_category: string
+          offer_rating: number
+          offer_title: string
+          original_price: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

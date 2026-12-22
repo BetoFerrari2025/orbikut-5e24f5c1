@@ -10,12 +10,12 @@ export function useOfficialCommunity() {
   }});
 }
 export function useCanPublishOffer() {
-  const {user}=useAuth(); const {data:community}=useOfficialCommunity(); const {data:isAdmin}=useIsAdmin();
-  return !!isAdmin && user?.id===community?.owner_id;
+  const {user}=useAuth(); const {data:member}=useCommunityMembership();
+  return !!user && !!member;
 }
 export function usePublicOffers() {
   return useQuery({queryKey:['public-offers'],queryFn:async()=>{
-    const {data,error}=await supabase.from('posts').select('*').eq('post_type','offer').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(6);
+    const {data,error}=await supabase.rpc('public_offer_previews');
     if(error) throw error; return data;
   }});
 }

@@ -6,3 +6,6 @@
 - [ ] Termos, Privacidade e convites sem promessas inexistentes.
 - [ ] Verificar segurança, testes e visual no celular/desktop.
 - [ ] Ocultar selo Lovable: bloqueado; exige permissão de editor e plano Pro ou superior.
+- [ ] Novo arquivo: vitrine sem cupom/link, retorno à oferta após login.
+- [ ] Novo arquivo: ações visíveis, respostas e curtidas em comentários com avisos.
+- [ ] Novo arquivo: dois tipos de publicação, botão móvel + e boas-vindas dispensável.

@@ -8,7 +8,7 @@ const getUserMetadataValue = (user: User, key: string) => {
 };
 
 const ensureProfileExists = async (user: User) => {
-  const username = getUserMetadataValue(user, 'username') || user.email?.split('@')[0]?.trim();
+  const username = getUserMetadataValue(user, 'username') || `membro_${user.id.replace(/-/g, '')}`;
 
   if (!username) return;
 
@@ -63,12 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      void syncSession(session);
+      queueMicrotask(() => { void syncSession(session); });
     });
 
     // Then check for existing session
     supabase.auth.getSession()
-      .then(({ data: { session } }) => {
+      .then(async ({ data: { session } }) => {
+        if (session) { const { data, error } = await supabase.auth.getUser(); if (error || !data.user) { await syncSession(null); return; } }
         void syncSession(session);
       })
       .catch(() => {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Post } from '@/types/database';
@@ -220,6 +221,11 @@ export function useToggleLike() {
 }
 
 export function useComments(postId: string) {
+  const client = useQueryClient();
+  useEffect(() => {
+    const channel = supabase.channel(`comments-${postId}-${crypto.randomUUID()}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments', filter: `post_id=eq.${postId}` }, () => client.invalidateQueries({ queryKey: ['comments', postId] })).subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [postId, client]);
   return useQuery({
     queryKey: ['comments', postId],
     queryFn: async () => {
@@ -227,7 +233,7 @@ export function useComments(postId: string) {
         .from('comments')
         .select(`
           *,
-          profiles (id, username, avatar_url, last_seen)
+          profiles (id, username, full_name, avatar_url, last_seen)
         `)
         .eq('post_id', postId)
         .order('created_at', { ascending: true });
@@ -243,12 +249,12 @@ export function useAddComment() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ postId, content }: { postId: string; content: string }) => {
+    mutationFn: async ({ postId, content, parentCommentId }: { postId: string; content: string; parentCommentId?: string }) => {
       if (!user) throw new Error('Not authenticated');
 
       const { error } = await supabase
         .from('comments')
-        .insert({ post_id: postId, user_id: user.id, content });
+        .insert({ post_id: postId, user_id: user.id, content, parent_comment_id: parentCommentId ?? null });
 
       if (error) throw error;
     },

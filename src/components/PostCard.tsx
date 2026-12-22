@@ -48,6 +48,7 @@ function SafeCaption({ text, allowLinks }: { text: string; allowLinks: boolean }
   }
 }
 
+import { PostActions } from '@/components/PostActions';
 import { OfferCard, OfferPost } from '@/components/OfferCard';
 interface PostCardProps {
   post: Partial<OfferPost> & {
@@ -360,33 +361,7 @@ function NormalPostCard({ post }: PostCardProps) {
         )}
 
         <div className="p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <SparkReaction isLiked={likesData?.isLiked ?? false} onLike={handleLike} disabled={!user} iconClassName="text-foreground" />
-              <button onClick={handleCommentOpen}>
-                <MessageCircle className="w-6 h-6 text-foreground hover:text-muted-foreground transition-colors" />
-              </button>
-              <button onClick={handleShareWithTracking}>
-                <Share2 className="w-6 h-6 text-foreground hover:text-muted-foreground transition-colors" />
-              </button>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Eye className="w-4 h-4" /> {viewCount ?? 0}
-              </span>
-              <button onClick={handleSaveWithTracking} disabled={!user}>
-                {savedData?.isSaved ? (
-                  <BookmarkCheck className="w-6 h-6 text-primary fill-primary" />
-                ) : (
-                  <Bookmark className="w-6 h-6 text-foreground hover:text-muted-foreground transition-colors" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <p className="font-semibold text-sm text-foreground">{likesData?.count ?? 0} {t('post.likes')}</p>
-          </div>
+          <PostActions postId={post.id} ownerId={profile.id} />
 
           {isEditing ? (
             <form onSubmit={(e) => { e.preventDefault(); updatePost.mutate({ postId: post.id, caption: editCaption }); setIsEditing(false); toast.success(t('post.captionUpdated')); }} className="flex gap-2 items-center">

@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { lovable } from '@/integrations/lovable';
+import { safeDestination } from '@/lib/authDestination';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { processReferral } from '@/hooks/useReferral';
@@ -91,16 +93,29 @@ export default function Auth() {
       send("leave");
     };
   }, []);
-  const [isLogin, setIsLogin] = useState(true);
+  const [params] = useSearchParams();
+  const destination = safeDestination(params.get('next'));
+  const [isLogin, setIsLogin] = useState(params.get('signup') !== '1');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [username, setUsername] = useState('');
-  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+
+  useEffect(() => { if (user) navigate(destination, { replace: true }); }, [user, destination, navigate]);
+
+  const handleGoogle = async () => {
+    setLoading(true);
+    sessionStorage.setItem('orbikut-auth-next', destination);
+    try {
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: `${window.location.origin}/auth/callback` });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+    } catch (error) { toast.error(error instanceof Error ? error.message : t('auth.error')); }
+    finally { setLoading(false); }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,22 +126,17 @@ export default function Auth() {
         const { error } = await signIn(email, password);
         if (error) throw error;
         toast.success(t('auth.loginSuccess'));
-        navigate('/');
+        navigate(destination);
       } else {
-        if (!username.trim()) {
-          toast.error(t('auth.usernameRequired'));
-          setLoading(false);
-          return;
-        }
-        const { error } = await signUp(email, password, username, fullName);
+        const { error } = await signUp(email, password, '', '');
         if (error) throw error;
         // Process referral after successful signup
         const { data: { session: newSession } } = await supabase.auth.getSession();
         if (newSession?.user) {
           await processReferral(newSession.user.id);
         }
-        toast.success(t('auth.accountCreated'));
-        navigate('/');
+        if (newSession) { toast.success(t('auth.accountCreated')); navigate(destination); }
+        else toast.success(t('deals.confirmEmail'));
       }
     } catch (error: any) {
       toast.error(error.message || t('auth.error'));
@@ -182,32 +192,11 @@ export default function Auth() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <Button type="button" variant="outline" className="google-sign-in w-full h-11 mb-4 gap-2.5" disabled={loading} onClick={handleGoogle}>
+            <svg aria-hidden="true" className="w-[18px] h-[18px]" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>{t('deals.google')}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mb-4">{t('deals.orEmail')}</p>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="username">{t('auth.username')}</Label>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder={t('auth.usernamePlaceholder')}
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required={!isLogin}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="fullName">{t('auth.fullName')}</Label>
-                  <Input
-                    id="fullName"
-                    type="text"
-                    placeholder={t('auth.fullNamePlaceholder')}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                </div>
-              </>
-            )}
             <div className="space-y-2">
               <Label htmlFor="email">{t('auth.email')}</Label>
               <Input
@@ -283,6 +272,7 @@ export default function Auth() {
               {isLogin ? t('auth.noAccount') : t('auth.hasAccount')}
             </button>
           </div>
+          <p className="text-xs text-muted-foreground text-center mt-5 leading-relaxed">{t('deals.legalNote')} <Link to="/terms" className="underline">{t('deals.terms')}</Link> · <Link to="/privacy" className="underline">{t('deals.privacy')}</Link></p>
         </CardContent>
       </Card>
     </div>

@@ -1,167 +1,27 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, X, Send, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Heart,X } from 'lucide-react';
+import { Avatar,AvatarFallback,AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useComments, useAddComment, useUpdateComment, useDeleteComment } from '@/hooks/usePosts';
+import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from '@/components/ui/dialog';
+import { useComments,useAddComment,useUpdateComment,useDeleteComment } from '@/hooks/usePosts';
+import { useCommentLikes,useToggleCommentLike } from '@/hooks/useCommentLikes';
 import { useAuth } from '@/contexts/AuthContext';
-import { useSendNotification } from '@/hooks/useNotifications';
-import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
-import { OnlineIndicator } from '@/components/OnlineIndicator';
-import { isUserOnline } from '@/hooks/useOnlineStatus';
-import { useTranslation } from 'react-i18next';
-
-interface CommentsDialogProps {
-  postId: string;
-  postOwnerId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+import { Tables } from '@/integrations/supabase/types';
+type CommentRow=Tables<'comments'> & {profiles:{id:string;username:string;full_name:string|null;avatar_url:string|null}|null};
+export function CommentsDialog({postId,postOwnerId,open,onOpenChange}:{postId:string;postOwnerId:string;open:boolean;onOpenChange:(open:boolean)=>void}){
+ const {data:comments,isLoading,error}=useComments(postId);const add=useAddComment();const {user}=useAuth();const [text,setText]=useState('');const [reply,setReply]=useState<CommentRow|null>(null);
+ const rows=(comments??[]) as CommentRow[];
+ const render=(comment:CommentRow,depth=0):React.ReactNode=><div key={comment.id} className={depth?'ml-5 pl-3 border-l border-primary/20 space-y-3':'space-y-3'}><CommentItem comment={comment} postId={postId} replyName={rows.find(c=>c.id===comment.parent_comment_id)?.profiles?.full_name||rows.find(c=>c.id===comment.parent_comment_id)?.profiles?.username} onReply={()=>setReply(comment)}/>{rows.filter(c=>c.parent_comment_id===comment.id).map(c=>render(c,depth+1))}</div>;
+ return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-lg max-h-[85dvh] flex flex-col p-0"><DialogHeader className="p-4 border-b"><DialogTitle>Comentários ({rows.length})</DialogTitle><DialogDescription>Converse sobre esse achadinho com a comunidade.</DialogDescription></DialogHeader>
+ <div className="flex-1 overflow-y-auto p-4 space-y-5 min-h-[160px]">{isLoading&&<p role="status">Carregando comentários...</p>}{error&&<p className="text-destructive">Não foi possível carregar os comentários.</p>}{!isLoading&&!error&&rows.length===0&&<p className="text-sm text-muted-foreground text-center py-6">Seja a primeira a comentar 💬</p>}{rows.filter(c=>!c.parent_comment_id).map(c=>render(c))}</div>
+ {user?<form className="p-3 border-t space-y-2" onSubmit={async e=>{e.preventDefault();if(!text.trim())return;try{await add.mutateAsync({postId,content:text.trim(),parentCommentId:reply?.id});setText('');setReply(null);}catch{toast.error('Não foi possível enviar o comentário');}}}>{reply&&<div className="flex items-center gap-2 text-xs text-muted-foreground">Respondendo a {reply.profiles?.full_name||reply.profiles?.username}<button type="button" aria-label="Cancelar resposta" onClick={()=>setReply(null)}><X className="w-4 h-4"/></button></div>}<div className="flex gap-2"><Input aria-label="Escreve seu comentário..." placeholder="Escreve seu comentário..." value={text} maxLength={2000} onChange={e=>setText(e.target.value)} className="min-w-0 flex-1"/><Button type="submit" disabled={!text.trim()||add.isPending}>{add.isPending?'Enviando...':'Enviar'}</Button></div></form>:<Link to={`/auth?next=${encodeURIComponent(`/post/${postId}`)}`} className="p-4 text-primary text-center">Entre para comentar</Link>}
+ </DialogContent></Dialog>;
 }
-
-export function CommentsDialog({ postId, postOwnerId, open, onOpenChange }: CommentsDialogProps) {
-  const { t } = useTranslation();
-  const { data: comments } = useComments(postId);
-  const addComment = useAddComment();
-  const updateComment = useUpdateComment();
-  const deleteComment = useDeleteComment();
-  const { user } = useAuth();
-  const sendNotification = useSendNotification();
-  const [text, setText] = useState('');
-  const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editText, setEditText] = useState('');
-
-  const handleSend = () => {
-    if (!text.trim() || !user) return;
-    const content = replyTo ? `@${replyTo} ${text.trim()}` : text.trim();
-    addComment.mutate({ postId, content });
-    sendNotification.mutate({ userId: postOwnerId, actorId: user.id, type: 'comment', postId, content });
-    setText('');
-    setReplyTo(null);
-  };
-
-  const handleEdit = (commentId: string, currentContent: string) => {
-    setEditingId(commentId);
-    setEditText(currentContent);
-  };
-
-  const handleSaveEdit = () => {
-    if (!editText.trim() || !editingId) return;
-    updateComment.mutate({ commentId: editingId, content: editText.trim(), postId });
-    setEditingId(null);
-    setEditText('');
-    toast.success(t('comments.commentEdited'));
-  };
-
-  const handleDelete = (commentId: string) => {
-    deleteComment.mutate({ commentId, postId });
-    toast.success(t('comments.commentDeleted'));
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[80vh] flex flex-col p-0">
-        <DialogHeader className="p-4 pb-2 border-b border-border">
-          <DialogTitle className="text-center">{t('comments.title')}</DialogTitle>
-        </DialogHeader>
-
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[200px]">
-          {(!comments || comments.length === 0) && (
-            <div className="text-center py-8">
-              <MessageCircle className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground text-sm">{t('comments.noComments')}</p>
-              <p className="text-muted-foreground text-xs">{t('comments.beFirst')}</p>
-            </div>
-          )}
-
-          {comments?.map((c: any) => (
-            <div key={c.id} className="flex gap-3 group">
-              <Link to={`/profile/${c.profiles.username}`} className="relative">
-                <Avatar className="w-8 h-8 shrink-0">
-                  <AvatarImage src={c.profiles?.avatar_url ?? undefined} />
-                  <AvatarFallback className="text-xs">{c.profiles?.username?.[0]?.toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <OnlineIndicator isOnline={isUserOnline(c.profiles?.last_seen)} />
-              </Link>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <Link to={`/profile/${c.profiles.username}`} className="text-sm font-semibold text-foreground hover:underline">
-                    {c.profiles.username}
-                  </Link>
-                  <span className="text-[10px] text-muted-foreground">
-                    {formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}
-                  </span>
-                  {user?.id === c.user_id && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto">
-                          <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEdit(c.id, c.content)} className="gap-2">
-                          <Pencil className="w-3.5 h-3.5" />
-                          {t('comments.edit')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDelete(c.id)} className="gap-2 text-destructive focus:text-destructive">
-                          <Trash2 className="w-3.5 h-3.5" />
-                          {t('comments.delete')}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </div>
-                {editingId === c.id ? (
-                  <div className="flex items-center gap-2 mt-1">
-                    <Input value={editText} onChange={(e) => setEditText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit()} className="flex-1 text-sm h-8" autoFocus />
-                    <Button size="sm" variant="ghost" onClick={handleSaveEdit} disabled={!editText.trim()} className="h-8 px-2 text-primary">{t('post.save')}</Button>
-                    <Button size="sm" variant="ghost" onClick={() => setEditingId(null)} className="h-8 px-2"><X className="w-3.5 h-3.5" /></Button>
-                  </div>
-                ) : (
-                  <p className="text-sm text-foreground mt-0.5">{c.content}</p>
-                )}
-                <button onClick={() => setReplyTo(c.profiles.username)} className="text-xs text-muted-foreground hover:text-primary mt-1 font-semibold">
-                  {t('comments.replyTo')}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {user ? (
-          <div className="border-t border-border p-3 space-y-2">
-            {replyTo && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>{t('comments.replyingTo')} <strong className="text-foreground">@{replyTo}</strong></span>
-                <button onClick={() => setReplyTo(null)}><X className="w-3 h-3" /></button>
-              </div>
-            )}
-            <div className="flex items-center gap-2">
-              <Input
-                placeholder={replyTo ? t('comments.replyPlaceholder', { username: replyTo }) : t('comments.addComment')}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                className="flex-1 text-sm"
-                autoFocus
-              />
-              <Button size="icon" onClick={handleSend} disabled={!text.trim()} variant="ghost" className="text-primary">
-                <Send className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="border-t border-border p-4 text-center">
-            <Link to="/auth" className="text-primary font-semibold text-sm hover:underline">
-              {t('comments.loginToComment')}
-            </Link>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
+function CommentItem({comment,postId,replyName,onReply}:{comment:CommentRow;postId:string;replyName?:string|null;onReply:()=>void}){
+ const {user}=useAuth();const {data:likes}=useCommentLikes(comment.id);const toggle=useToggleCommentLike();const update=useUpdateComment();const remove=useDeleteComment();const [editing,setEditing]=useState(false);const [text,setText]=useState(comment.content);const own=user?.id===comment.user_id;const name=comment.profiles?.full_name||comment.profiles?.username||'Membro';
+ return <div className="flex gap-2.5"><Avatar className="w-8 h-8 shrink-0"><AvatarImage src={comment.profiles?.avatar_url??undefined}/><AvatarFallback>{name[0]}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{name}</p>{replyName&&<p className="text-xs text-primary">Em resposta a {replyName}</p>}{editing?<form onSubmit={async e=>{e.preventDefault();try{await update.mutateAsync({commentId:comment.id,postId,content:text.trim()});setEditing(false);}catch{toast.error('Não foi possível editar');}}}><Input aria-label="Editar comentário" value={text} maxLength={2000} onChange={e=>setText(e.target.value)}/><Button size="sm" type="submit" disabled={update.isPending||!text.trim()}>Salvar</Button><Button size="sm" variant="ghost" type="button" onClick={()=>setEditing(false)}>Cancelar</Button></form>:<p className="text-sm break-words whitespace-pre-wrap">{comment.content}</p>}
+ <div className="flex flex-wrap gap-3 mt-1"><button className="text-xs text-muted-foreground min-h-8" onClick={onReply}>Responder</button><button aria-label={`Curtir comentário de ${name}`} aria-pressed={likes?.liked??false} disabled={!user||toggle.isPending} className={`flex items-center gap-1 text-xs min-h-8 ${likes?.liked?'text-primary':'text-muted-foreground'}`} onClick={()=>toggle.mutate({id:comment.id,liked:likes?.liked??false},{onError:()=>toast.error('Não foi possível curtir o comentário')})}><Heart className={`w-3.5 h-3.5 ${likes?.liked?'fill-current':''}`}/>{likes?.count??0}</button>{own&&<><button className="text-xs text-muted-foreground min-h-8" onClick={()=>setEditing(true)}>Editar</button><button className="text-xs text-destructive min-h-8" disabled={remove.isPending} onClick={()=>{if(window.confirm('Excluir este comentário e suas respostas?'))remove.mutate({commentId:comment.id,postId},{onError:()=>toast.error('Não foi possível excluir')});}}>Excluir</button></>}</div></div></div>;
 }

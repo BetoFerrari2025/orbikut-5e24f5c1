@@ -15,6 +15,13 @@
       "when": 1797879696835,
       "tag": "0001_offer_push_message",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797903166662,
+      "tag": "0002_deal_preview_and_comment_replies",
+      "breakpoints": true
     }
   ]
 }

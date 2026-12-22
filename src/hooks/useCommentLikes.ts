@@ -1,0 +1,5 @@
+import { useQuery,useMutation,useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+export function useCommentLikes(commentId:string){const {user}=useAuth();return useQuery({queryKey:['comment-likes',commentId,user?.id],enabled:!!user,queryFn:async()=>{const {data,error}=await supabase.from('comment_likes').select('user_id').eq('comment_id',commentId);if(error)throw error;return {count:data.length,liked:data.some(row=>row.user_id===user?.id)};}});}
+export function useToggleCommentLike(){const {user}=useAuth();const client=useQueryClient();return useMutation({mutationFn:async({id,liked}:{id:string;liked:boolean})=>{if(!user)throw new Error('Entre para curtir');const {error}=liked?await supabase.from('comment_likes').delete().eq('comment_id',id).eq('user_id',user.id):await supabase.from('comment_likes').insert({comment_id:id,user_id:user.id});if(error)throw error;},onSuccess:(_,v)=>client.invalidateQueries({queryKey:['comment-likes',v.id]})});}
