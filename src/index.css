@@ -5,31 +5,31 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: 0 0% 100%;
-    --foreground: 0 0% 5%;
+    --background: 340 55% 98%;
+    --foreground: 335 22% 17%;
 
-    --card: 0 0% 98%;
+    --card: 0 0% 100%;
     --card-foreground: 0 0% 5%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 5%;
 
-    --primary: 349 100% 55%;
+    --primary: 336 71% 42%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 5%;
 
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 335 10% 40%;
 
-    --accent: 172 100% 42%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 38 55% 92%;
+    --accent-foreground: 32 50% 25%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
+    --border: 340 22% 89%;
     --input: 0 0% 90%;
     --ring: 349 100% 55%;
 
@@ -37,7 +37,7 @@
 
     /* Brand colors - TikTok inspired */
     --brand-red: 349 100% 55%;
-    --brand-cyan: 172 100% 42%;
+    --brand-cyan: 38 68% 53%;
     --brand-pink: 330 100% 60%;
 
     --sidebar-background: 0 0% 98%;
@@ -149,4 +149,10 @@
   .animate-float-up {
     animation: float-up 1.5s ease-out forwards;
   }
+}
+
+@layer components {
+  .offer-cta { background: hsl(148 61% 29%); color: hsl(0 0% 100%); }
+  .offer-cta:hover { background: hsl(148 61% 24%); }
+  .google-sign-in { background: #FFFFFF; border: 1px solid #747775; color: #1F1F1F; font-weight: 500; font-size: 14px; }
 }

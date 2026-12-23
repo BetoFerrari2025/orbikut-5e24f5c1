@@ -15,7 +15,7 @@ export function CommunityFeed({compact=false}:{compact?:boolean}){
  {!compact&&<div className="flex flex-wrap gap-2" aria-label="Filtrar ofertas">{[['all','Todas'],['beleza','Beleza'],['casa','Casa']].map(([value,label])=><Button key={value} variant={category===value?'default':'outline'} className="rounded-full" onClick={()=>setParams(prev=>{prev.set('category',value);return prev;})}>{label}</Button>)}{user&&<Button variant={saved?'default':'outline'} className="rounded-full" onClick={()=>setParams(prev=>{saved?prev.delete('saved'):prev.set('saved','1');return prev;})}>Favoritos</Button>}</div>}
  {isLoading&&<p role="status" className="text-sm text-muted-foreground">Carregando achadinhos...</p>}{error&&<div><p className="text-destructive">Não foi possível carregar as ofertas.</p><Button variant="outline" onClick={()=>refetch()}>Tentar novamente</Button></div>}
  {!isLoading&&!error&&posts.length===0&&<div className="rounded-xl border border-dashed p-6 text-center"><p className="font-semibold">{saved?'Nenhuma oferta salva ainda':'As ofertas aparecerão aqui'}</p><p className="text-sm text-muted-foreground mt-1">{saved?'Salve seus achadinhos favoritos para consultar depois.':'Acompanhe os achadinhos de beleza e casa publicados pela equipe.'}</p></div>}
- {(compact?posts.slice(0,3):posts).map(post=>post.post_type==='offer'?<OfferCard key={post.id} post={post}/>:<PostCard key={post.id} post={post}/>)}
- {!compact&&hasNextPage&&<Button variant="outline" className="w-full" disabled={isFetchingNextPage} onClick={()=>fetchNextPage()}>{isFetchingNextPage?'Carregando...':'Ver mais publicações'}</Button>}
+ {posts.map(post=>post.post_type==='offer'?<OfferCard key={post.id} post={post}/>:<PostCard key={post.id} post={post}/>)}
+ {hasNextPage&&<Button variant="outline" className="w-full" disabled={isFetchingNextPage} onClick={()=>fetchNextPage()}>{isFetchingNextPage?'Carregando...':'Ver mais publicações'}</Button>}
  </section>;
 }

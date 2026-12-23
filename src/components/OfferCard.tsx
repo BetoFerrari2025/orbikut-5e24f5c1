@@ -1,7 +1,7 @@
 import { Bookmark, BookmarkCheck, Pin, Star, ExternalLink, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSavedPost, useToggleSave } from '@/hooks/usePostExtras';
-import { useCanPublishOffer, useOfficialCommunity, usePinOffer } from '@/hooks/useOffers';
+import { useCanPinOfficialOffer, useOfficialCommunity, usePinOffer } from '@/hooks/useOffers';
 import { useAuth } from '@/contexts/AuthContext';
 import { brl } from '@/lib/offers';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,7 +10,7 @@ import { PostActions } from '@/components/PostActions';
 import { Link } from 'react-router-dom';
 export type OfferPost = {id:string;image_url:string|null;offer_title?:string|null;original_price?:number|null;current_price?:number|null;offer_rating?:number|null;coupon?:string|null;link_url?:string|null;user_id?:string;is_pinned?:boolean;offer_category?:string|null};
 export function OfferCard({post,preview=false}:{post:OfferPost;preview?:boolean}) {
- const {user}=useAuth();const {data:saved}=useSavedPost(post.id);const toggle=useToggleSave();const {data:community}=useOfficialCommunity();const canPublish=user?.id===community?.owner_id && post.user_id===user?.id;const pin=usePinOffer();
+ const {user}=useAuth();const {data:saved}=useSavedPost(post.id);const toggle=useToggleSave();const {data:community}=useOfficialCommunity();const allowedPin=useCanPinOfficialOffer();const canPublish=allowedPin && post.user_id===user?.id;const pin=usePinOffer();
  const trackClick=()=>{supabase.from('link_clicks').insert({post_id:post.id,user_id:user?.id??null}).then(()=>{});};
  return <article className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
   <div className="relative bg-muted aspect-square">{preview?<Link to={`/auth?signup=1&next=${encodeURIComponent(`/post/${post.id}`)}`} aria-label={`Entrar para ver ${post.offer_title}`}><img src={post.image_url??''} alt={post.offer_title??'Oferta'} className="h-full w-full object-contain" loading="lazy" /></Link>:<img src={post.image_url??''} alt={post.offer_title??'Oferta'} className="h-full w-full object-contain" loading="lazy"/>}

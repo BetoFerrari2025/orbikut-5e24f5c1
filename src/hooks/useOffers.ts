@@ -1,7 +1,7 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { offerSchema, OfferInput } from '@/lib/offers';
+import { offerSchema, OfferInput, compareCommunityPosts } from '@/lib/offers';
 import { useIsAdmin } from '@/hooks/useAdmin';
 export function useOfficialCommunity() {
   return useQuery({queryKey:['official-community'],queryFn:async()=>{
@@ -13,6 +13,9 @@ export function useCanPublishOffer() {
   const {user}=useAuth(); const {data:member}=useCommunityMembership();
   return !!user && !!member;
 }
+export function useCanPinOfficialOffer() {
+  const {user}=useAuth();const {data:community}=useOfficialCommunity();const {data:admin}=useIsAdmin();return !!admin && user?.id===community?.owner_id;
+}
 export function usePublicOffers() {
   return useQuery({queryKey:['public-offers'],queryFn:async()=>{
     const {data,error}=await supabase.rpc('public_offer_previews');
@@ -21,16 +24,11 @@ export function usePublicOffers() {
 }
 export function useCommunityPosts(category = 'all', savedOnly = false) {
   const {data:community}=useOfficialCommunity(); const {user}=useAuth();
-  return useInfiniteQuery({queryKey:['community-posts',community?.id,category,savedOnly,user?.id],enabled:!!community,initialPageParam:0,
+  return useInfiniteQuery({queryKey:['community-posts',community?.id,category,savedOnly,user?.id],enabled:!!community&&!!user,initialPageParam:0,
     queryFn:async({pageParam})=>{
-      let query = savedOnly
-        ? supabase.from('posts').select('*, profiles(id,username,full_name,avatar_url), saved_posts!inner(user_id)').eq('saved_posts.user_id',user?.id ?? '')
-        : supabase.from('posts').select('*, profiles(id,username,full_name,avatar_url)');
-      query=query.eq('community_id',community!.id);
-      if(category!=='all') query=query.eq('offer_category',category);
-      const {data,error}=await query.order('is_pinned',{ascending:false}).order('post_type',{ascending:true}).order('created_at',{ascending:false}).order('id',{ascending:false}).range(pageParam,pageParam+9);
+      const {data,error}=await supabase.rpc('community_feed',{_category:category,_saved:savedOnly,_offset:pageParam}).select('*, profiles(id,username,full_name,avatar_url)');
       if(error) throw error;
-      return {posts:data,next:data.length ? pageParam+data.length : undefined};
+      return {posts:data.sort((a,b)=>compareCommunityPosts(a,b,community?.owner_id)),next:data.length ? pageParam+data.length : undefined};
     },getNextPageParam:page=>page.next,
   });
 }

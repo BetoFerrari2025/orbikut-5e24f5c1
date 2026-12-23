@@ -7,7 +7,7 @@ export interface Notification {
   id: string;
   user_id: string;
   actor_id: string;
-  type: 'like' | 'comment' | 'follow';
+  type: 'like' | 'comment' | 'follow' | 'offer';
   post_id: string | null;
   content: string | null;
   read: boolean;
@@ -23,9 +23,6 @@ export interface Notification {
 async function showBrowserNotification(title: string, body: string, url?: string) {
   if (!('Notification' in window)) return;
   
-  if (Notification.permission === 'default') {
-    await Notification.requestPermission();
-  }
   
   if (Notification.permission === 'granted') {
     // Try service worker notification first for better experience
@@ -46,13 +43,6 @@ async function showBrowserNotification(title: string, body: string, url?: string
 export function useNotifications() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-
-  // Request notification permission on mount
-  useEffect(() => {
-    if (user && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, [user]);
 
   // Realtime subscription with push notifications
   useEffect(() => {
@@ -85,7 +75,7 @@ export function useNotifications() {
           .single();
 
         const actorName = actor?.username || 'Alguém';
-        const body = `${actorName} ${typeLabels[n.type] || 'interagiu com você'}`;
+        const body = n.type === 'offer' ? n.content || 'Novo achadinho em Achadinhos VIP' : `${actorName} ${typeLabels[n.type] || 'interagiu com você'}`;
         const url = n.post_id ? `/post/${n.post_id}` : '/notifications';
 
         showBrowserNotification('Orbikut', body, url);

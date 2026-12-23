@@ -1207,6 +1207,33 @@ export type Database = {
         }
         Returns: undefined
       }
+      community_feed: {
+        Args: { _category?: string; _offset?: number; _saved?: boolean }
+        Returns: {
+          caption: string | null
+          community_id: string | null
+          coupon: string | null
+          created_at: string
+          current_price: number | null
+          id: string
+          image_url: string | null
+          is_pinned: boolean
+          link_label: string | null
+          link_url: string | null
+          offer_category: string | null
+          offer_rating: number | null
+          offer_title: string | null
+          original_price: number | null
+          post_type: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_referral_count: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {

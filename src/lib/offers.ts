@@ -15,6 +15,6 @@ export const offerSchema = z.object({
 }).refine(v => v.originalPrice === undefined || v.originalPrice >= v.currentPrice, { message: 'Preço antigo deve ser maior ou igual ao atual', path: ['originalPrice'] });
 export type OfferInput = z.infer<typeof offerSchema>;
 export const brl = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-export function compareCommunityPosts(a: {is_pinned?: boolean; post_type?: string; created_at: string; id: string}, b: {is_pinned?: boolean; post_type?: string; created_at: string; id: string}) {
-  return Number(!!b.is_pinned)-Number(!!a.is_pinned) || Number(b.post_type==='offer')-Number(a.post_type==='offer') || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
+export function compareCommunityPosts(a: {is_pinned?: boolean; post_type?: string; user_id?: string; created_at: string; id: string}, b: {is_pinned?: boolean; post_type?: string; user_id?: string; created_at: string; id: string}, officialOwnerId?: string) {
+  return Number(!!b.is_pinned)-Number(!!a.is_pinned) || Number(!!officialOwnerId && b.user_id===officialOwnerId)-Number(!!officialOwnerId && a.user_id===officialOwnerId) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
 }

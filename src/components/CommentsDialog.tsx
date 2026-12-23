@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { Tables } from '@/integrations/supabase/types';
 type CommentRow=Tables<'comments'> & {profiles:{id:string;username:string;full_name:string|null;avatar_url:string|null}|null};
 export function CommentsDialog({postId,postOwnerId,open,onOpenChange}:{postId:string;postOwnerId:string;open:boolean;onOpenChange:(open:boolean)=>void}){
- const {data:comments,isLoading,error}=useComments(postId);const add=useAddComment();const {user}=useAuth();const [text,setText]=useState('');const [reply,setReply]=useState<CommentRow|null>(null);
+ const {data:comments,isLoading,error}=useComments(postId, open);const add=useAddComment();const {user}=useAuth();const [text,setText]=useState('');const [reply,setReply]=useState<CommentRow|null>(null);
  const rows=(comments??[]) as CommentRow[];
  const render=(comment:CommentRow,depth=0):React.ReactNode=><div key={comment.id} className={depth?'ml-5 pl-3 border-l border-primary/20 space-y-3':'space-y-3'}><CommentItem comment={comment} postId={postId} replyName={rows.find(c=>c.id===comment.parent_comment_id)?.profiles?.full_name||rows.find(c=>c.id===comment.parent_comment_id)?.profiles?.username} onReply={()=>setReply(comment)}/>{rows.filter(c=>c.parent_comment_id===comment.id).map(c=>render(c,depth+1))}</div>;
  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-lg max-h-[85dvh] flex flex-col p-0"><DialogHeader className="p-4 border-b"><DialogTitle>Comentários ({rows.length})</DialogTitle><DialogDescription>Converse sobre esse achadinho com a comunidade.</DialogDescription></DialogHeader>

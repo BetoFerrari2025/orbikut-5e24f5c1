@@ -11,7 +11,7 @@ import { useIsPremium } from '@/hooks/usePremium';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
-export function CreatePost() {
+export function CreatePost({large=false}:{large?:boolean}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -68,8 +68,8 @@ export function CreatePost() {
       if (!isOpen) resetForm();
     }}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="hover:bg-muted text-foreground">
-          <ImagePlus className="w-6 h-6" />
+        <Button variant={large?"outline":"ghost"} size={large?"default":"icon"} aria-label={large?"Postar meu achado":"Criar Post"} className={large?"w-full min-h-20 text-lg":"hover:bg-muted text-foreground"}>
+          <ImagePlus className="w-6 h-6" />{large&&"Postar meu achado"}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
@@ -77,7 +77,6 @@ export function CreatePost() {
           <DialogTitle>{t('createPost.title')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <CreateOffer />
           {!preview ? (
             <div
               className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors"

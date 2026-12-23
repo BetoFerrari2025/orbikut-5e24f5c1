@@ -76,8 +76,8 @@ export default function Referrals() {
   const shareLink = async () => {
     if (navigator.share) {
       await navigator.share({
-        title: 'Orbikut - Nova Rede Social',
-        text: 'Entre no Orbikut comigo! Uma rede social nova onde seu conteúdo tem mais alcance.',
+        title: 'Orbikut — Achadinhos VIP',
+        text: 'Vem comigo para Achadinhos VIP na Orbikut! Ofertas de beleza e casa, grátis para participar.',
         url: referralLink,
       });
     } else {
@@ -99,7 +99,7 @@ export default function Referrals() {
         <Gift className="w-12 h-12 mx-auto text-primary" />
         <h1 className="text-2xl font-bold">Indique e Ganhe</h1>
         <p className="text-muted-foreground">
-          Convide amigos para o Orbikut e ganhe destaque na plataforma!
+          Convide suas amigas e ganhe destaque na comunidade
         </p>
       </div>
 
@@ -144,14 +144,14 @@ export default function Referrals() {
       {/* Milestones */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Recompensas</CardTitle>
+          <CardTitle className="text-lg">Sua participação na comunidade</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {[
-            { count: 1, label: 'Badge de Early Adopter', done: referralCount >= 1 },
-            { count: 3, label: 'Destaque no perfil', done: referralCount >= 3 },
-            { count: 5, label: 'Badge de Influenciador', done: referralCount >= 5 },
-            { count: 10, label: 'Badge de Embaixador', done: referralCount >= 10 },
+            { count: 1, label: 'Primeira amiga convidada', done: referralCount >= 1 },
+            { count: 3, label: 'Três amigas na comunidade', done: referralCount >= 3 },
+            { count: 5, label: 'Cinco amigas na comunidade', done: referralCount >= 5 },
+            { count: 10, label: 'Dez amigas na comunidade', done: referralCount >= 10 },
           ].map(m => (
             <div key={m.count} className={`flex items-center gap-3 p-3 rounded-lg border ${m.done ? 'bg-primary/10 border-primary/30' : 'bg-muted/50'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${m.done ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>

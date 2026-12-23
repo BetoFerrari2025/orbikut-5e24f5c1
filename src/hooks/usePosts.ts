@@ -220,12 +220,13 @@ export function useToggleLike() {
   });
 }
 
-export function useComments(postId: string) {
+export function useComments(postId: string, realtime = false) {
   const client = useQueryClient();
   useEffect(() => {
+    if (!realtime) return;
     const channel = supabase.channel(`comments-${postId}-${crypto.randomUUID()}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments', filter: `post_id=eq.${postId}` }, () => client.invalidateQueries({ queryKey: ['comments', postId] })).subscribe();
     return () => { void supabase.removeChannel(channel); };
-  }, [postId, client]);
+  }, [postId, client, realtime]);
   return useQuery({
     queryKey: ['comments', postId],
     queryFn: async () => {
@@ -260,6 +261,7 @@ export function useAddComment() {
     },
     onSuccess: (_, { postId }) => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-count', postId] });
     },
   });
 }
@@ -279,6 +281,7 @@ export function useUpdateComment() {
     },
     onSuccess: (postId) => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-count', postId] });
     },
   });
 }
@@ -298,6 +301,7 @@ export function useDeleteComment() {
     },
     onSuccess: (postId) => {
       queryClient.invalidateQueries({ queryKey: ['comments', postId] });
+      queryClient.invalidateQueries({ queryKey: ['comment-count', postId] });
     },
   });
 }

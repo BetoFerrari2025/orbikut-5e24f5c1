@@ -12,6 +12,8 @@ import logoImg from '@/assets/logo.png';
 import { usePagePresence } from '@/hooks/usePagePresence';
 import { InlinePostComposer } from '@/components/InlinePostComposer';
 
+import { CommunityWelcome } from '@/components/CommunityWelcome';
+import { PostLauncher } from '@/components/PostLauncher';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { OfferPushPrompt } from '@/components/OfferPushPrompt';
 const PULL_THRESHOLD = 80;
@@ -168,6 +170,8 @@ const Index = () => {
       </div>
 
       <main className="max-w-lg mx-auto px-4 md:px-4 py-2 w-full">
+        <PostLauncher />
+        <CommunityWelcome />
         <OfferPushPrompt />
         <CommunityFeed compact />
         <StoriesBar />

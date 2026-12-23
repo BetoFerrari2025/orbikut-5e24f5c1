@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { usePagePresence } from '@/hooks/usePagePresence';
 
-type FilterType = 'all' | 'like' | 'comment' | 'follow';
+type FilterType = 'all' | 'like' | 'comment' | 'follow' | 'offer';
 
 export default function Notifications() {
   usePagePresence('notifications');
@@ -25,10 +25,12 @@ export default function Notifications() {
     like: { icon: Heart, label: t('notifications.likedPost'), color: 'text-red-500' },
     comment: { icon: MessageCircle, label: t('notifications.commentedPost'), color: 'text-blue-500' },
     follow: { icon: UserPlus, label: t('notifications.followedYou'), color: 'text-green-500' },
+    offer: { icon: Bell, label: 'publicou um novo achadinho', color: 'text-primary' },
   };
 
   const filters: { value: FilterType; label: string; icon: typeof Heart }[] = [
     { value: 'all', label: t('notifications.all'), icon: Bell },
+    { value: 'offer', label: 'Ofertas', icon: Bell },
     { value: 'like', label: t('notifications.likesFilter'), icon: Heart },
     { value: 'comment', label: t('notifications.commentsFilter'), icon: MessageCircle },
     { value: 'follow', label: t('notifications.followersFilter'), icon: UserPlus },
@@ -146,6 +148,7 @@ function NotificationItem({ notification, onDelete }: { notification: Notificati
     like: { icon: Heart, label: t('notifications.likedPost'), color: 'text-red-500' },
     comment: { icon: MessageCircle, label: t('notifications.commentedPost'), color: 'text-blue-500' },
     follow: { icon: UserPlus, label: t('notifications.followedYou'), color: 'text-green-500' },
+    offer: { icon: Bell, label: 'publicou um novo achadinho', color: 'text-primary' },
   };
   const config = typeConfig[notification.type];
   const Icon = config.icon;

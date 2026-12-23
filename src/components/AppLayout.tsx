@@ -6,6 +6,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { PwaInstallButton } from '@/components/PwaInstallButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUpdateOnlineStatus } from '@/hooks/useOnlineStatus';
+import { PostLauncher } from '@/components/PostLauncher';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 interface AppLayoutProps {
@@ -52,6 +53,7 @@ export function AppLayout({ children, hideNavbar }: AppLayoutProps) {
           </main>
 
           <BottomNav />
+          <PostLauncher floating />
           <PwaInstallButton />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -28,6 +28,7 @@ export function usePushNotifications() {
   const [subscribed, setSubscribed] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [loading, setLoading] = useState(false);
+  const attemptedUser = useRef<string | null>(null);
 
   useEffect(() => {
     const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -61,7 +62,7 @@ export function usePushNotifications() {
       }
 
       const json: any = sub.toJSON();
-      await (supabase.from('push_subscriptions') as any).upsert(
+      const { error } = await supabase.from('push_subscriptions').upsert(
         {
           user_id: user.id,
           endpoint: sub.endpoint,
@@ -72,6 +73,7 @@ export function usePushNotifications() {
         },
         { onConflict: 'endpoint' },
       );
+      if (error) throw error;
       setSubscribed(true);
       return true;
     } catch (e) {
@@ -101,6 +103,8 @@ export function usePushNotifications() {
   // Auto-subscribe silently if permission already granted but no subscription stored
   useEffect(() => {
     if (user && supported && permission === 'granted' && !subscribed && !loading) {
+      if (attemptedUser.current === user.id) return;
+      attemptedUser.current = user.id;
       subscribe();
     }
   }, [user, supported, permission, subscribed, loading, subscribe]);

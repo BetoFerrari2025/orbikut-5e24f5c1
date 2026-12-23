@@ -140,7 +140,6 @@ function NormalPostCard({ post }: PostCardProps) {
   const [editCaption, setEditCaption] = useState(post.caption ?? '');
   const { user } = useAuth();
   const { data: likesData } = useLikes(post.id);
-  const { data: comments } = useComments(post.id);
   const { data: savedData } = useSavedPost(post.id);
   const { data: viewCount } = usePostViews(post.id);
   const toggleLike = useToggleLike();
@@ -376,11 +375,7 @@ function NormalPostCard({ post }: PostCardProps) {
             </p>
           ) : null}
 
-          {comments && comments.length > 0 && (
-            <button onClick={() => setShowComments(true)} className="text-sm text-muted-foreground">
-              {t('post.viewAll', { count: comments.length })}
-            </button>
-          )}
+
 
           <p className="text-xs text-muted-foreground uppercase">
             {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
@@ -388,7 +383,6 @@ function NormalPostCard({ post }: PostCardProps) {
         </div>
       </div>
 
-      <CommentsDialog postId={post.id} postOwnerId={profile.id} open={showComments} onOpenChange={setShowComments} />
     </>
   );
 }
