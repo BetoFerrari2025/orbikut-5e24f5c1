@@ -9,3 +9,8 @@
 - [ ] Novo arquivo: vitrine sem cupom/link, retorno à oferta após login.
 - [ ] Novo arquivo: ações visíveis, respostas e curtidas em comentários com avisos.
 - [ ] Novo arquivo: dois tipos de publicação, botão móvel + e boas-vindas dispensável.
+- [ ] Central: três comunidades independentes e criação pelo admin.
+- [ ] Diretório com membros reais e feeds separados/geral.
+- [ ] Destaques do dia por curtidas e favoritos nas últimas 24h.
+- [ ] Ranking público por indicações reais, sem promessas de prêmio.
+- [ ] Novo painel por comunidade e totais gerais, mantendo o atual intacto.

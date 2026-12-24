@@ -101,6 +101,7 @@ export type Database = {
       communities: {
         Row: {
           avatar_url: string | null
+          description: string
           id: string
           name: string
           owner_id: string
@@ -109,6 +110,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          description?: string
           id?: string
           name: string
           owner_id: string
@@ -116,6 +118,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          description?: string
           id?: string
           name?: string
           owner_id?: string
@@ -1157,6 +1160,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_community_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_delete_post: { Args: { _post_id: string }; Returns: undefined }
       admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
       admin_get_signup_stats: {
@@ -1207,8 +1214,80 @@ export type Database = {
         }
         Returns: undefined
       }
+      community_directory: {
+        Args: { _offset?: number }
+        Returns: {
+          avatar_url: string
+          description: string
+          id: string
+          joined: boolean
+          member_count: number
+          name: string
+          owner_id: string
+          slug: string
+        }[]
+      }
       community_feed: {
         Args: { _category?: string; _offset?: number; _saved?: boolean }
+        Returns: {
+          caption: string | null
+          community_id: string | null
+          coupon: string | null
+          created_at: string
+          current_price: number | null
+          id: string
+          image_url: string | null
+          is_pinned: boolean
+          link_label: string | null
+          link_url: string | null
+          offer_category: string | null
+          offer_rating: number | null
+          offer_title: string | null
+          original_price: number | null
+          post_type: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      community_posts: {
+        Args: {
+          _category?: string
+          _community_id?: string
+          _offset?: number
+          _saved?: boolean
+        }
+        Returns: {
+          caption: string | null
+          community_id: string | null
+          coupon: string | null
+          created_at: string
+          current_price: number | null
+          id: string
+          image_url: string | null
+          is_pinned: boolean
+          link_label: string | null
+          link_url: string | null
+          offer_category: string | null
+          offer_rating: number | null
+          offer_title: string | null
+          original_price: number | null
+          post_type: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      daily_highlights: {
+        Args: { _community_id?: string }
         Returns: {
           caption: string | null
           community_id: string | null
@@ -1255,6 +1334,18 @@ export type Database = {
           offer_rating: number
           offer_title: string
           original_price: number
+        }[]
+      }
+      record_referral: { Args: { _code: string }; Returns: undefined }
+      referral_ranking: {
+        Args: { _offset?: number }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          points: number
+          rank_position: number
+          user_id: string
+          username: string
         }[]
       }
     }
